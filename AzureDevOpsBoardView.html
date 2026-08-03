@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure DevOps Sprint Structure Board - By Assignee</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Segoe UI', Roboto, sans-serif;
+            background: #f3f3f3;
+            padding: 16px;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0078D4 0%, #004B7A 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #107C10;
+        }
+        
+        .header-left h1 {
+            font-size: 22px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .header-subtitle {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+        
+        .header-right {
+            text-align: right;
+            font-size: 12px;
+        }
+        
+        .sprint-info {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+        
+        .toolbar {
+            background: #f9f9f9;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 12px 16px;
+            overflow-x: auto;
+        }
+        
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        
+        .toolbar-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: white;
+            border: 1px solid #d4d4d4;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .filter-chip:hover {
+            background: #f0f0f0;
+            border-color: #0078D4;
+        }
+        
+        .filter-chip.active {
+            background: #0078D4;
+            color: white;
+            border-color: #0078D4;
+        }
+        
+        .controls {
+            background: #fafafa;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .view-selector {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .view-btn {
+            padding: 4px 10px;
+            background: white;
+            border: 1px solid #d4d4d4;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+        
+        .view-btn.active {
+            background: #0078D4;
+            color: white;
+            border-color: #0078D4;
+        }
+        
+        .view-btn:hover {
+            background: #f0f0f0;
+        }
+        
+        .board-container {
+            display: flex;
+            overflow-x: auto;
+            background: #fafafa;
+            height: calc(100vh - 300px);
+            min-height: 600px;
+        }
+        
+        .swimlane {
+            flex: 0 0 400px;
+            background: white;
+            border-right: 1px solid #e1e4e8;
+            display: flex;
+            flex-direction: column;
+            min-width: 400px;
+        }
+        
+        .swimlane:last-child {
+            border-right: none;
+        }
+        
+        .swimlane-header {
+            background: #f3f3f3;
+            border-bottom: 2px solid #e1e4e8;
+            padding: 12px;
+            font-weight: 500;
+            font-size: 13px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .swimlane-header.red-flag {
+            background: #FEE8E8;
+            border-bottom-color: #F13D3D;
+        }
+        
+        .swimlane-header.amber-flag {
+            background: #FFF4CE;
+            border-bottom-color: #F7BA00;
+        }
+        
+        .swimlane-header.green-flag {
+            background: #EBF5E7;
+            border-bottom-color: #107C10;
+        }
+        
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .avatar-1 { background: #FF6B6B; }
+        .avatar-2 { background: #4ECDC4; }
+        .avatar-3 { background: #45B7D1; }
+        .avatar-4 { background: #FFA07A; }
+        .avatar-5 { background: #98D8C8; }
+        
+        .swimlane-info {
+            font-size: 10px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .swimlane-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+        
+        .card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-color: #0078D4;
+        }
+        
+        .card.red-flag {
+            border-left: 4px solid #F13D3D;
+            background: #FEF5F5;
+        }
+        
+        .card.amber-flag {
+            border-left: 4px solid #F7BA00;
+            background: #FFFBF0;
+        }
+        
+        .card.green-flag {
+            border-left: 4px solid #107C10;
+            background: #F7FDF5;
+        }
+        
+        .card-key {
+            font-weight: 600;
+            color: #0078D4;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .card-title {
+            margin: 6px 0;
+            color: #333;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        
+        .card-meta {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 10px;
+            color: #666;
+        }
+        
+        .health-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .health-red {
+            background: #F13D3D;
+            color: white;
+        }
+        
+        .health-amber {
+            background: #F7BA00;
+            color: white;
+        }
+        
+        .health-green {
+            background: #107C10;
+            color: white;
+        }
+        
+        .workload-metric {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2px 6px;
+            background: #f0f0f0;
+            border-radius: 2px;
+            font-size: 10px;
+        }
+        
+        .estimation-tag {
+            display: inline-block;
+            background: #e7f3ff;
+            color: #0078D4;
+            padding: 1px 4px;
+            border-radius: 2px;
+            font-size: 9px;
+            font-weight: 500;
+        }
+        
+        .estimation-tag.missing {
+            background: #FFE7E7;
+            color: #F13D3D;
+        }
+        
+        .add-card {
+            padding: 8px;
+            border: 2px dashed #d4d4d4;
+            border-radius: 4px;
+            text-align: center;
+            color: #999;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        .add-card:hover {
+            border-color: #0078D4;
+            color: #0078D4;
+            background: #f0f7ff;
+        }
+        
+        .footer {
+            background: #f9f9f9;
+            border-top: 1px solid #e1e4e8;
+            padding: 12px 16px;
+            font-size: 11px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sprint-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+        }
+        
+        .stat-item {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 11px;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .color-legend {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            font-size: 11px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .legend-red { background: #F13D3D; }
+        .legend-amber { background: #F7BA00; }
+        .legend-green { background: #107C10; }
+        
+        @media (max-width: 1024px) {
+            .swimlane {
+                flex: 0 0 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>📊 Sprint Structure Board</h1>
+                <div class="header-subtitle">Azure DevOps - Team Capacity & Workload View</div>
+                <div class="sprint-info">
+                    🏃 Sprint 1 | Aug 3 - Aug 16, 2026 (10 days remaining) | Velocity: 245 points
+                </div>
+            </div>
+            <div class="header-right">
+                <div>Team Size: 5</div>
+                <div>Items: 18</div>
+                <div>Remaining Work: 124 hours</div>
+            </div>
+        </div>
+        
+        <!-- Toolbar - Grouping Options -->
+        <div class="toolbar">
+            <div class="toolbar-row">
+                <div class="filter-chip active">👤 By Assignee</div>
+                <div class="filter-chip">🎯 By Epic</div>
+                <div class="filter-chip">📦 By Release</div>
+                <div class="filter-chip">🏃 By Sprint</div>
+                <div class="filter-chip">💻 By Skillset</div>
+                <div class="filter-chip">✅ By Status</div>
+                <div class="filter-chip">🔗 Show Subtasks</div>
+            </div>
+            <div class="toolbar-row">
+                <div class="filter-chip">👤 Assigned to me</div>
+                <div class="filter-chip">❌ Unclosed</div>
+                <div class="filter-chip">❓ Unresolved</div>
+                <div class="filter-chip">👥 My Team</div>
+                <div class="filter-chip">📊 Missing Estimates</div>
+                <div class="filter-chip">👤 Need Assignees</div>
+                <div class="filter-chip">🔧 In Testing</div>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="controls">
+            <div>
+                <strong>View:</strong>
+                <div class="view-selector">
+                    <button class="view-btn active">🏊 Swimlanes</button>
+                    <button class="view-btn">📋 Table</button>
+                    <button class="view-btn">📊 Chart</button>
+                </div>
+            </div>
+            <div class="color-legend">
+                <span style="font-weight: 600;">Daily Velocity Status:</span>
+                <div class="legend-item">
+                    <div class="legend-color legend-red"></div>
+                    <span>Overallocated (>8h/day)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-amber"></div>
+                    <span>At Capacity (6-8h/day)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-green"></div>
+                    <span>Healthy (<6h/day)</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Board - Swimlanes by Assignee -->
+        <div class="board-container">
+            <!-- Swimlane 1: Adriana Oliveira (Green - Light Load) -->
+            <div class="swimlane">
+                <div class="swimlane-header green-flag">
+                    <span class="avatar avatar-1">AO</span>
+                    <div>
+                        <div><strong>Adriana Oliveira</strong></div>
+                        <div class="swimlane-info">✅ 4.2 h/day | 28h remaining | 4.1h velocity</div>
+                    </div>
+                </div>
+                <div class="swimlane-content">
+                    <div class="card green-flag">
+                        <div class="card-key">SPRINT-101</div>
+                        <div class="card-title">Implement user authentication</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">40h est</span>
+                            <span class="workload-metric">⏱️ 15h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-green">✓ On Track</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card green-flag">
+                        <div class="card-key">SPRINT-102</div>
+                        <div class="card-title">API documentation setup</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">20h est</span>
+                            <span class="workload-metric">⏱️ 13h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-green">✓ On Track</span>
+                        </div>
+                    </div>
+                    
+                    <div class="add-card">+ Add item</div>
+                </div>
+            </div>
+            
+            <!-- Swimlane 2: Alex Velasco (Amber - At Capacity) -->
+            <div class="swimlane">
+                <div class="swimlane-header amber-flag">
+                    <span class="avatar avatar-2">AV</span>
+                    <div>
+                        <div><strong>Alex Velasco</strong></div>
+                        <div class="swimlane-info">⚠️ 7.3 h/day | 73h remaining | 6.2h velocity</div>
+                    </div>
+                </div>
+                <div class="swimlane-content">
+                    <div class="card amber-flag">
+                        <div class="card-key">SPRINT-201</div>
+                        <div class="card-title">Frontend UI component library</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">60h est</span>
+                            <span class="workload-metric">⏱️ 40h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-amber">⚠ At Capacity</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card amber-flag">
+                        <div class="card-key">SPRINT-202</div>
+                        <div class="card-title">React state management refactor</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">55h est</span>
+                            <span class="workload-metric">⏱️ 33h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-amber">⚠ At Capacity</span>
+                        </div>
+                    </div>
+                    
+                    <div class="add-card">+ Add item</div>
+                </div>
+            </div>
+            
+            <!-- Swimlane 3: Alvaro Huanca (Red - Overallocated) -->
+            <div class="swimlane">
+                <div class="swimlane-header red-flag">
+                    <span class="avatar avatar-3">AH</span>
+                    <div>
+                        <div><strong>Alvaro Huanca</strong></div>
+                        <div class="swimlane-info">🔴 9.8 h/day | 98h remaining | 8.5h velocity</div>
+                    </div>
+                </div>
+                <div class="swimlane-content">
+                    <div class="card red-flag">
+                        <div class="card-key">SPRINT-301</div>
+                        <div class="card-title">Backend API security hardening</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">80h est</span>
+                            <span class="workload-metric">⏱️ 56h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-red">🔴 Overallocated</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card red-flag">
+                        <div class="card-key">SPRINT-302</div>
+                        <div class="card-title">Microservices deployment setup</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">70h est</span>
+                            <span class="workload-metric">⏱️ 42h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-red">🔴 Overallocated</span>
+                        </div>
+                    </div>
+                    
+                    <div class="add-card">+ Add item</div>
+                </div>
+            </div>
+            
+            <!-- Swimlane 4: Brian Santivarez (Green - Healthy) -->
+            <div class="swimlane">
+                <div class="swimlane-header green-flag">
+                    <span class="avatar avatar-4">BS</span>
+                    <div>
+                        <div><strong>Brian Santivarez</strong></div>
+                        <div class="swimlane-info">✅ 5.2 h/day | 52h remaining | 4.8h velocity</div>
+                    </div>
+                </div>
+                <div class="swimlane-content">
+                    <div class="card green-flag">
+                        <div class="card-key">SPRINT-401</div>
+                        <div class="card-title">Unit test coverage increase</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">35h est</span>
+                            <span class="workload-metric">⏱️ 20h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-green">✓ On Track</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card green-flag">
+                        <div class="card-key">SPRINT-402</div>
+                        <div class="card-title">Integration test framework</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">40h est</span>
+                            <span class="workload-metric">⏱️ 32h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-green">✓ On Track</span>
+                        </div>
+                    </div>
+                    
+                    <div class="add-card">+ Add item</div>
+                </div>
+            </div>
+            
+            <!-- Swimlane 5: Harish Devaraja (Green - Optimal) -->
+            <div class="swimlane">
+                <div class="swimlane-header green-flag">
+                    <span class="avatar avatar-5">HD</span>
+                    <div>
+                        <div><strong>Harish Devaraja</strong></div>
+                        <div class="swimlane-info">✅ 3.8 h/day | 38h remaining | 3.5h velocity</div>
+                    </div>
+                </div>
+                <div class="swimlane-content">
+                    <div class="card green-flag">
+                        <div class="card-key">SPRINT-501</div>
+                        <div class="card-title">UX research and design review</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">30h est</span>
+                            <span class="workload-metric">⏱️ 24h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-green">✓ On Track</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card green-flag">
+                        <div class="card-key">SPRINT-502</div>
+                        <div class="card-title">Accessibility compliance audit</div>
+                        <div class="card-meta">
+                            <span class="estimation-tag">35h est</span>
+                            <span class="workload-metric">⏱️ 14h rem</span>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="health-indicator health-green">✓ On Track</span>
+                        </div>
+                    </div>
+                    
+                    <div class="add-card">+ Add item</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="sprint-stats">
+                <div class="stat-item">
+                    <span class="stat-label">🟢 Healthy:</span>
+                    <span class="stat-value">3 members</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">🟠 At Capacity:</span>
+                    <span class="stat-value">1 member</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">🔴 Overallocated:</span>
+                    <span class="stat-value">1 member</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">📊 Team Utilization:</span>
+                    <span class="stat-value">73%</span>
+                </div>
+            </div>
+            <div style="font-size: 10px; color: #999;">
+                Last updated: 2026-08-03 | Next update: Daily at 9:00 AM
+            </div>
+        </div>
+    </div>
+</body>
+</html>

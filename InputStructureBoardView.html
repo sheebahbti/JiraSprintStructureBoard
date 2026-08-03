@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generic Structure Board - By Assignee View</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0052CC 0%, #0747A6 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .header-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        
+        .toolbar {
+            background: #fafbfc;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 15px 20px;
+            overflow-x: auto;
+        }
+        
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .toolbar-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .filter-button, .dropdown-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .filter-button:hover, .dropdown-button:hover {
+            background: #f0f0f0;
+            border-color: #0052CC;
+        }
+        
+        .filter-button.active {
+            background: #0052CC;
+            color: white;
+            border-color: #0052CC;
+        }
+        
+        .filter-icon {
+            font-size: 14px;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .table thead {
+            background: #f9f9f9;
+            border-bottom: 2px solid #e1e4e8;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .table th {
+            padding: 12px 16px;
+            text-align: left;
+            white-space: nowrap;
+            min-width: 100px;
+        }
+        
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .table tbody tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .assignee-row {
+            background: #f5f5f5;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .assignee-row:hover {
+            background: #efefef;
+        }
+        
+        .assignee-row td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .assignee-avatar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .avatar-1 { background: #FF6B6B; }
+        .avatar-2 { background: #4ECDC4; }
+        .avatar-3 { background: #45B7D1; }
+        .avatar-4 { background: #FFA07A; }
+        .avatar-5 { background: #98D8C8; }
+        .avatar-6 { background: #F7DC6F; }
+        
+        .item-row {
+            background: white;
+        }
+        
+        .item-row.expandable {
+            cursor: pointer;
+        }
+        
+        .item-row.expandable:hover {
+            background: #fafafa;
+        }
+        
+        .item-key {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-weight: 600;
+            color: #0052CC;
+            font-size: 12px;
+        }
+        
+        .item-title {
+            color: #333;
+            font-size: 13px;
+            margin-left: 4px;
+        }
+        
+        .health-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .health-on-track {
+            background: #DFF2E3;
+            color: #216E4E;
+        }
+        
+        .health-at-risk {
+            background: #FFE7C3;
+            color: #974F0C;
+        }
+        
+        .health-blocked {
+            background: #FFECEB;
+            color: #AE2A19;
+        }
+        
+        .health-circle {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e8e8e8;
+            border-radius: 3px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            min-width: 150px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0052CC, #0747A6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 30px;
+        }
+        
+        .progress-text {
+            color: #666;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+        
+        .count-badge {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .expand-icon {
+            cursor: pointer;
+            user-select: none;
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .expand-icon.collapsed::before {
+            content: "▶";
+            font-size: 10px;
+            color: #999;
+        }
+        
+        .expand-icon.expanded::before {
+            content: "▼";
+            font-size: 10px;
+            color: #999;
+        }
+        
+        .footer {
+            background: #f9f9f9;
+            padding: 12px 20px;
+            border-top: 1px solid #e1e4e8;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .subtask-row {
+            display: none;
+            background: #fafafa;
+        }
+        
+        .subtask-row.visible {
+            display: table-row;
+        }
+        
+        .subtask-indent {
+            padding-left: 50px;
+        }
+        
+        .subtask-key {
+            color: #666;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>📊 Generic Structure Board</h1>
+                <div class="header-subtitle">Grouping: By Assignee | Showing 240+ items</div>
+            </div>
+        </div>
+        
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <!-- Row 1: Primary Filters -->
+            <div class="toolbar-row">
+                <div class="dropdown-button">👤 Assigned to me</div>
+                <div class="dropdown-button">📭 Unclosed</div>
+                <div class="dropdown-button">❓ Unresolved</div>
+                <div class="dropdown-button">📦 Release Version</div>
+                <div class="dropdown-button">👥 Team</div>
+                <div class="dropdown-button">🏃 Open Sprints</div>
+                <div class="dropdown-button">📅 Open and Future Sprints</div>
+                <div class="dropdown-button active">👤 By Assignee</div>
+            </div>
+            
+            <!-- Row 2: Grouping Options -->
+            <div class="toolbar-row">
+                <div class="dropdown-button">🏷️ Group By EpicKey</div>
+                <div class="dropdown-button">📊 By Sprint</div>
+                <div class="dropdown-button">📌 By Fix Version/s</div>
+                <div class="dropdown-button">📈 Show by epic</div>
+                <div class="dropdown-button">🎯 Epic</div>
+                <div class="dropdown-button">✅ By Status</div>
+                <div class="dropdown-button">🔗 Sub-tasks</div>
+                <div class="dropdown-button">⏰ Updated This Year</div>
+            </div>
+            
+            <!-- Row 3: Additional Filters -->
+            <div class="toolbar-row">
+                <div class="dropdown-button">📋 Epic</div>
+                <div class="dropdown-button">🔍 Search in name</div>
+                <div class="dropdown-button">📏 Remaining Estimate</div>
+                <div class="dropdown-button">🧪 In Testing</div>
+                <div class="dropdown-button">🎨 UI Task</div>
+                <div class="dropdown-button">🔧 Backend Task</div>
+                <div class="dropdown-button">📅 Due Date</div>
+                <div class="dropdown-button">✔️ QA Tasks</div>
+                <div class="dropdown-button">🗑️ (For removal)</div>
+            </div>
+            
+            <!-- Row 4: Data Quality Filters -->
+            <div class="toolbar-row">
+                <div class="dropdown-button">👤 Need Assignees</div>
+                <div class="dropdown-button">📊 Missing Estimates</div>
+            </div>
+        </div>
+        
+        <!-- Table -->
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">Item</th>
+                        <th style="width: 15%;">Health Check</th>
+                        <th style="width: 15%;">Release Date</th>
+                        <th style="width: 20%;">Progress</th>
+                        <th style="width: 10%;">Tasks Since Sprint</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Assignee 1 -->
+                    <tr class="assignee-row">
+                        <td>
+                            <span class="expand-icon expanded"></span>
+                            <span class="assignee-avatar">
+                                <span class="avatar avatar-1">AO</span>
+                                <strong>Adriana Oliveira</strong>
+                            </span>
+                        </td>
+                        <td>🟢 On Track</td>
+                        <td>-</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 62%">62%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">56</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-1001</span> <span class="item-title">Implement user authentication system</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-15</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 75%">75%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">12</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-1002</span> <span class="item-title">Database schema migration to v2.0</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-30</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 50%">50%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">8</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-1003</span> <span class="item-title">API documentation and swagger integration</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-20</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%">60%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">5</span></td>
+                    </tr>
+                    
+                    <!-- Assignee 2 -->
+                    <tr class="assignee-row">
+                        <td>
+                            <span class="expand-icon expanded"></span>
+                            <span class="assignee-avatar">
+                                <span class="avatar avatar-2">AV</span>
+                                <strong>Alex Velasco</strong>
+                            </span>
+                        </td>
+                        <td>🟠 At Risk</td>
+                        <td>-</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 45%">45%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">38</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-2001</span> <span class="item-title">Frontend UI component library design</span></td>
+                        <td><span class="health-badge health-at-risk"><span class="health-circle" style="background: #974F0C;"></span>At Risk</span></td>
+                        <td>2026-09-10</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 40%">40%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">15</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-2002</span> <span class="item-title">React state management refactoring</span></td>
+                        <td><span class="health-badge health-at-risk"><span class="health-circle" style="background: #974F0C;"></span>At Risk</span></td>
+                        <td>2026-09-25</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 55%">55%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">10</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-2003</span> <span class="item-title">Performance optimization - bundle size</span></td>
+                        <td><span class="health-badge health-at-risk"><span class="health-circle" style="background: #974F0C;"></span>At Risk</span></td>
+                        <td>2026-09-15</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 35%">35%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">4</span></td>
+                    </tr>
+                    
+                    <!-- Assignee 3 -->
+                    <tr class="assignee-row">
+                        <td>
+                            <span class="expand-icon expanded"></span>
+                            <span class="assignee-avatar">
+                                <span class="avatar avatar-3">AH</span>
+                                <strong>Alvaro Huanca</strong>
+                            </span>
+                        </td>
+                        <td>🔴 Blocked</td>
+                        <td>-</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 30%">30%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">42</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-3001</span> <span class="item-title">Backend API security hardening</span></td>
+                        <td><span class="health-badge health-blocked"><span class="health-circle" style="background: #AE2A19;"></span>Blocked</span></td>
+                        <td>2026-09-05</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 25%">25%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">20</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-3002</span> <span class="item-title">Microservices deployment pipeline setup</span></td>
+                        <td><span class="health-badge health-blocked"><span class="health-circle" style="background: #AE2A19;"></span>Blocked</span></td>
+                        <td>2026-09-30</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 20%">20%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">15</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-3003</span> <span class="item-title">Caching strategy and Redis integration</span></td>
+                        <td><span class="health-badge health-blocked"><span class="health-circle" style="background: #AE2A19;"></span>Blocked</span></td>
+                        <td>2026-10-15</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 40%">40%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">7</span></td>
+                    </tr>
+                    
+                    <!-- Assignee 4 -->
+                    <tr class="assignee-row">
+                        <td>
+                            <span class="expand-icon expanded"></span>
+                            <span class="assignee-avatar">
+                                <span class="avatar avatar-4">BS</span>
+                                <strong>Brian Santivarez</strong>
+                            </span>
+                        </td>
+                        <td>🟢 On Track</td>
+                        <td>-</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 68%">68%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">31</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-4001</span> <span class="item-title">Unit test coverage increase to 85%</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-20</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 70%">70%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">10</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-4002</span> <span class="item-title">Integration testing framework setup</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-25</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 65%">65%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">8</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-4003</span> <span class="item-title">E2E test automation for critical flows</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-10-10</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 68%">68%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">3</span></td>
+                    </tr>
+                    
+                    <!-- Assignee 5 -->
+                    <tr class="assignee-row">
+                        <td>
+                            <span class="expand-icon expanded"></span>
+                            <span class="assignee-avatar">
+                                <span class="avatar avatar-5">HK</span>
+                                <strong>Harish Devaraja</strong>
+                            </span>
+                        </td>
+                        <td>🟢 On Track</td>
+                        <td>-</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 72%">72%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">44</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-5001</span> <span class="item-title">User experience research and design</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-12</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 80%">80%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">18</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-5002</span> <span class="item-title">Accessibility compliance audit (WCAG 2.1)</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-28</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 65%">65%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">15</span></td>
+                    </tr>
+                    <tr class="item-row">
+                        <td><span class="item-key">PRJ-5003</span> <span class="item-title">Responsive design mobile optimization</span></td>
+                        <td><span class="health-badge health-on-track"><span class="health-circle" style="background: #216E4E;"></span>On Track</span></td>
+                        <td>2026-09-18</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 70%">70%</div>
+                            </div>
+                        </td>
+                        <td><span class="count-badge">11</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            ℹ️ Showing 240 items | Board Configuration: By Assignee | Last Updated: 2026-08-03
+        </div>
+    </div>
+    
+    <script>
+        // Add interactivity to expand/collapse rows
+        document.querySelectorAll('.assignee-row').forEach(row => {
+            row.addEventListener('click', function() {
+                let nextRow = this.nextElementSibling;
+                while (nextRow && !nextRow.classList.contains('assignee-row')) {
+                    nextRow.classList.toggle('visible');
+                    const icon = nextRow.previousElementSibling ? 
+                        nextRow.previousElementSibling.querySelector('.expand-icon') : null;
+                    if (!icon) {
+                        const assigneeIcon = this.querySelector('.expand-icon');
+                        assigneeIcon.classList.toggle('collapsed');
+                        assigneeIcon.classList.toggle('expanded');
+                    }
+                    nextRow = nextRow.nextElementSibling;
+                }
+                
+                // Toggle assignee icon
+                const icon = this.querySelector('.expand-icon');
+                icon.classList.toggle('collapsed');
+                icon.classList.toggle('expanded');
+            });
+        });
+    </script>
+</body>
+</html>
